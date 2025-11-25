@@ -8,9 +8,10 @@ After cloning the repository you can:
 
 ### Start Working
 
-- Go the the folder
-- Install npm
-- Start the project
+- [ ] Go the the folder
+- [ ] Install npm
+- [ ] Start the project
+
 ```bash
 cd mini-api
 npm install -y
@@ -18,4 +19,4 @@ npm start
 ```
 # Utilisaation de Swagger
 
-- [ ] [Documentation](http://localhost:3000/api-docs/)
+- [ ] Whole [Docs](http://localhost:3000/api-docs/) to know, how to use/
