@@ -5,16 +5,23 @@ const bcrypt = require('bcryptjs');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 
+// Solution pour les BigInt
+BigInt.prototype.toJSON = function() {
+  return this.toString();
+};
+
 const app = express();
 app.use(express.json());
 
 // Configuration de la base de données
 const pool = mariadb.createPool({
-  host: 'process.env.DATABASE_HOST',
-  user: 'process.env.DATABASE_USER', 
-  password: 'process.env.DATABASE_PASSWORD',
-  database: 'process.env.DATABASE_NAME',
-  connectionLimit: 5
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER, 
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 5,
+  supportBigNumbers: true,
+  bigNumberStrings: true
 });
 
 // Configuration Swagger
@@ -123,7 +130,7 @@ const validateUser = (req, res, next) => {
   
   if (!first_name || !name || !mail || !password || !birth_date) {
     return res.status(400).json({
-      error: 'Tous les champs sont obligatoires'
+      error: 'Tous les champs sont obligatoires (400)'
     });
   }
   
@@ -194,7 +201,7 @@ app.post('/users', validateUser, async (req, res) => {
   } catch (error) {
     console.error('Erreur création utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur interne du serveur'
+      error: 'Erreur (500) interne du serveur'
     });
   }
 });
@@ -234,7 +241,7 @@ app.get('/users', async (req, res) => {
   } catch (error) {
     console.error('Erreur récupération utilisateurs:', error);
     res.status(500).json({
-      error: 'Erreur interne du serveur'
+      error: 'Erreur (500) interne du serveur'
     });
   }
 });
@@ -281,7 +288,7 @@ app.get('/users/:id', async (req, res) => {
   } catch (error) {
     console.error('Erreur récupération utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur interne du serveur'
+      error: 'Erreur (500) interne du serveur'
     });
   }
 });
@@ -332,7 +339,7 @@ app.put('/users/:id', async (req, res) => {
     const existingUsers = await db.query('SELECT id FROM users WHERE id = ?', [userId]);
     if (existingUsers.length === 0) {
       return res.status(404).json({
-        error: 'Utilisateur non trouvé'
+        error: 'Utilisateur non trouvé (404)'
       });
     }
     
@@ -381,7 +388,7 @@ app.put('/users/:id', async (req, res) => {
   } catch (error) {
     console.error('Erreur mise à jour utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur interne du serveur'
+      error: 'Erreur (500) interne du serveur'
     });
   }
 });
@@ -426,7 +433,7 @@ app.delete('/users/:id', async (req, res) => {
   } catch (error) {
     console.error('Erreur suppression utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur interne du serveur'
+      error: 'Erreur (500) interne du serveur'
     });
   }
 });
