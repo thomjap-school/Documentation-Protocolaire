@@ -52,4 +52,4 @@ npm start
 - **Supprimer** un utilisateur — `DELETE /users/:id`
 
 
-- [ ] Whole [Docs](http://localhost:3000/api-docs/) + every possible test.
+- [ ] Whole [Docs](http://localhost:3000/api-docs/) + every possible test. The link will work if you start the project
