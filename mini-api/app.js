@@ -1,19 +1,21 @@
-require('dotenv').config(); // condition .env en premier 
+// Load environment variables from .env file
+require('dotenv').config();
 const express = require('express');
 const mariadb = require('mariadb');
 const bcrypt = require('bcryptjs');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 
-// Solution pour les BigInt
+// Solution for BigInt JSON serialization
 BigInt.prototype.toJSON = function() {
   return this.toString();
 };
 
+// Express App
 const app = express();
 app.use(express.json());
 
-// Configuration de la base de données
+// Database Pooling
 const pool = mariadb.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER, 
@@ -24,7 +26,7 @@ const pool = mariadb.createPool({
   bigNumberStrings: true
 });
 
-// Configuration Swagger
+// Swagger Config
 const swaggerOptions = {
   definition: {
     openapi: '3.0.0',
@@ -43,10 +45,11 @@ const swaggerOptions = {
   apis: ['./app.js']
 };
 
+// Setup Swagger UI
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Fonctions utilitaires pour la base de données
+// Utility function to query the database
 const db = {
   async query(sql, params) {
     let conn;
@@ -124,22 +127,24 @@ const db = {
  *           example: "1990-01-15"
  */
 
-// Middleware de validation
+// Middleware of validation for user creation
 const validateUser = (req, res, next) => {
   const { first_name, name, mail, password, birth_date } = req.body;
-  
+
+  // return 400 if any required field is missing
   if (!first_name || !name || !mail || !password || !birth_date) {
     return res.status(400).json({
-      error: 'Tous les champs sont obligatoires (400)'
+      error: 'Erreur (400) Tous les champs sont obligatoires'
     });
   }
-  
+
+  // Easy email format check
   if (!mail.includes('@')) {
     return res.status(400).json({
       error: 'Format email invalide'
     });
   }
-  
+
   next();
 };
 
@@ -172,36 +177,39 @@ const validateUser = (req, res, next) => {
  *       409:
  *         description: Email déjà utilisé
  */
+// Create a new user with all required fields
 app.post('/users', validateUser, async (req, res) => {
   try {
     const { first_name, name, mail, password, birth_date } = req.body;
-    
-    // Vérifier si l'email existe déjà
+
+    // return 409 if email is already used
     const existingUsers = await db.query('SELECT id FROM users WHERE mail = ?', [mail]);
     if (existingUsers.length > 0) {
       return res.status(409).json({
-        error: 'Un utilisateur avec cet email existe déjà'
+        error: 'Erreur (409) Email déjà utilisé'
       });
     }
-    
-    // Hasher le mot de passe
+
+    // Hide the password before storing it
     const hashedPassword = await bcrypt.hash(password, 10);
-    
-    // Insérer l'utilisateur
+
+    // Inserter the new user into the database
     const result = await db.query(
       'INSERT INTO users (first_name, name, mail, password, birth_date) VALUES (?, ?, ?, ?, ?)',
       [first_name, name, mail, hashedPassword, birth_date]
     );
-    
+
+    // respond with success message and new user ID
     res.status(201).json({
-      message: 'Utilisateur créé avec succès',
+      message: 'Un nouvel utilisateur a été créée avec succès',
       user_id: result.insertId
     });
-    
+
+    // return an error 500 in case of creation problem
   } catch (error) {
     console.error('Erreur création utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur (500) interne du serveur'
+      error: 'Erreur (500) interne du serveur (problème de création)'
     });
   }
 });
@@ -227,21 +235,24 @@ app.post('/users', validateUser, async (req, res) => {
  *                   items:
  *                     $ref: '#/components/schemas/User'
  */
+// Get all users with all info except password
 app.get('/users', async (req, res) => {
   try {
     const users = await db.query(
       'SELECT id, first_name, name, mail, birth_date, created_at, updated_at FROM users'
     );
-    
+
+    // respond with the list of users and the count
     res.json({
       count: users.length,
       users: users
     });
-    
+
+    // return an error 500 in case of retrieval problem
   } catch (error) {
     console.error('Erreur récupération utilisateurs:', error);
     res.status(500).json({
-      error: 'Erreur (500) interne du serveur'
+      error: 'Erreur (500) interne du serveur (problème de récupération)'
     });
   }
 });
@@ -276,19 +287,21 @@ app.get('/users/:id', async (req, res) => {
       'SELECT id, first_name, name, mail, birth_date, created_at, updated_at FROM users WHERE id = ?',
       [userId]
     );
-    
+
+    // if no user found with that ID
     if (users.length === 0) {
       return res.status(404).json({
-        error: 'Utilisateur non trouvé'
+        error: 'Erreur (404) Utilisateur non trouvé'
       });
     }
     
     res.json(users[0]);
-    
+
+    // return an error 500 in case of retrieval problem
   } catch (error) {
     console.error('Erreur récupération utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur (500) interne du serveur'
+      error: 'Erreur (500) interne du serveur (problème de récupération)'
     });
   }
 });
@@ -330,65 +343,75 @@ app.get('/users/:id', async (req, res) => {
  *       404:
  *         description: Utilisateur non trouvé
  */
+// Update user by ID
 app.put('/users/:id', async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const { first_name, name, mail, password, birth_date } = req.body;
     
-    // Vérifier si l'utilisateur existe
+    // check if the user exists and return 404 if not
     const existingUsers = await db.query('SELECT id FROM users WHERE id = ?', [userId]);
     if (existingUsers.length === 0) {
       return res.status(404).json({
-        error: 'Utilisateur non trouvé (404)'
+        error: 'Erreur (404) Utilisateur non trouvé'
       });
     }
     
-    // Construire la requête dynamiquement
+    // make the update query dynamically based on provided fields
     let updates = [];
     let values = [];
-    
+
+    // change the first name if provided
     if (first_name) {
       updates.push('first_name = ?');
       values.push(first_name);
     }
+    // change the name if provided
     if (name) {
       updates.push('name = ?');
       values.push(name);
     }
+    // change the mail if provided
     if (mail) {
       updates.push('mail = ?');
       values.push(mail);
     }
+    // change the password if provided
     if (password) {
       const hashedPassword = await bcrypt.hash(password, 10);
       updates.push('password = ?');
       values.push(hashedPassword);
     }
+    // change the birth date if provided
     if (birth_date) {
       updates.push('birth_date = ?');
       values.push(birth_date);
     }
-    
+
+    // if no updates were provided
     if (updates.length === 0) {
       return res.status(400).json({
-        error: 'Aucune donnée à mettre à jour'
+        error: 'Erreur (400) Aucune donnée à mettre à jour'
       });
     }
-    
+
+    // add the userId to the values array
     values.push(userId);
     await db.query(
       `UPDATE users SET ${updates.join(', ')} WHERE id = ?`,
       values
     );
-    
+
+    // return success message
     res.json({
       message: 'Utilisateur mis à jour avec succès'
     });
-    
+
+    // return an error 500 in case of update problem
   } catch (error) {
     console.error('Erreur mise à jour utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur (500) interne du serveur'
+      error: 'Erreur (500) interne du serveur (problème de mise à jour)'
     });
   }
 });
@@ -412,30 +435,35 @@ app.put('/users/:id', async (req, res) => {
  *       404:
  *         description: Utilisateur non trouvé
  */
+// Delete user by ID
 app.delete('/users/:id', async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     
-    // Vérifier si l'utilisateur existe
+    // check if the user exists and return 404 if not
     const existingUsers = await db.query('SELECT id FROM users WHERE id = ?', [userId]);
     if (existingUsers.length === 0) {
       return res.status(404).json({
-        error: 'Utilisateur non trouvé'
+        error: 'Erreur (404) Utilisateur non trouvé'
       });
     }
-    
+
+    // wait for the deletion query to complete
     await db.query('DELETE FROM users WHERE id = ?', [userId]);
-    
+
+    // return success message
     res.json({
       message: 'Utilisateur supprimé avec succès'
     });
-    
+
+    // return error 500 in case of deletion problem   
   } catch (error) {
     console.error('Erreur suppression utilisateur:', error);
     res.status(500).json({
-      error: 'Erreur (500) interne du serveur'
+      error: 'Erreur (500) interne du serveur (problème de suppression)'
     });
   }
 });
 
+// Export the app for use in server.js
 module.exports = app;
