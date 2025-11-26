@@ -1,26 +1,36 @@
-# Mini-API Folder
+# API de Gestion des Utilisateurs
 
-In this folder you will find the api where you can make your own users managements.
+This CRUD API (Create, Read, Update, Delete) allows you to manage users. It is build with Node.js, Express et MariaDB.
 
-## How to start
+## Prerequisites
 
-After cloning the repository you can:
-To clone the repository check do:
-```bash
-cd ~/group-1068358 (repository name)
-nano README.md
-```
-### Start Working
+- Node.js (version 14 ou supérieure)
 
-- [ ] Go the the folder
-- [ ] Install npm
+- MariaDB/MySQL
+
+- npm
+
+### Installation
+1) Clone the Repository
 
 ```bash
+git clone <url-of-the-repository>
 cd mini-api
-npm install -y
 ```
 
-### Change the .env.example
+2) Install dependencies :
+
+```bash
+npm install
+```
+
+3) Configure the database:
+
+```bash
+sudo mysql -u your_db_username -p < users.sql
+```
+
+4) Configure the environment variables:
 
 ```env
 DB_HOST=localhost
@@ -30,26 +40,63 @@ DB_PASSWORD=your_db_password
 DB_NAME=your_db_name
 ```
 
-### Start the project
+5) Start the api
 
-```bash
+```
 npm start
 ```
 
-# Utilisation de Swagger
+## The API will be accessible at http://localhost:3000.
 
-### Swagger Request
-- **Créer** un utilisateur — `POST /users`
-  • Vérifie que l'email n'est pas déjà utilisé.
-  • Renvoie 409 Conflict "Email Already in used" si email déjà pris.
+### API Documentation
 
-- **Lire** tous les utilisateurs — `GET /users`
+The interactive API documentation is available via Swagger at the following address: http://localhost:3000/api-docs
 
-- **Lire** un utilisateur par ID — `GET /users/:id`
+You can test all the endpoints there.
 
-- **Mettre à jour** un utilisateur — `PUT /users/:id`
+### Create an user
 
-- **Supprimer** un utilisateur — `DELETE /users/:id`
+- **URL**: ```POST /users```
+- **Body** (Json):
 
+```json
+{
+  "first_name": "Jean",
+  "name": "Dupont",
+  "mail": "jean.dupont@email.com",
+  "password": "monMotDePasse123",
+  "birth_date": "1990-01-15"
+}
+```
 
-- [ ] Whole [Docs](http://localhost:3000/api-docs/) + every possible test. The link will work if you start the project
+- **Answer** :
+    - ```201``` User created successfully.
+    - ```400``` Invalid data.
+    - ```404``` Email already in use.
+
+### List all users
+
+- **URL**: ```GET /users```
+- **Answer**:
+
+```json
+{
+  "count": 1,
+  "users": [
+    {
+      "id": 1,
+      "first_name": "Jean",
+      "name": "Dupont",
+      "mail": "jean.dupont@email.com",
+      "birth_date": "1990-01-15",
+      "created_at": "2024-01-01T10:00:00.000Z",
+      "updated_at": "2024-01-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+### Retrieve a user by their ID
+
+- **URL**: ```GET /users/:id```
+- 
