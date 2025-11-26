@@ -1,36 +1,53 @@
-# **API de Gestion des Utilisateurs**
+# **User Management API**
 
-This CRUD API (Create, Read, Update, Delete) allows you to manage users. It is build with Node.js, Express et MariaDB.
+This CRUD API (Create, Read, Update, Delete) allows you to manage users. It is built with Node.js, Express, and MariaDB.
 
 ## **Prerequisites**
 
-- Node.js (version 14 ou supérieure)
+- Node.js (version 14 or higher)
 
 - MariaDB / MySQL
 
 - npm
 
 ### **Installation**
-1) Clone the Repository
+
+1) Clone the Repository:
 
 ```bash
 git clone <url-of-the-repository>
 cd mini-api
 ```
 
-2) Install dependencies :
+2) Install dependencies:
 
 ```bash
 npm install
 ```
 
-3) Configure the database:
+3) Configure the Database:
+
+First, create the database and tables by running the following SQL script:
 
 ```bash
-sudo mysql -u your_db_username -p < users.sql
+sudo mysql -u your_db_username -p < init.sql
+```
+
+Alternatively, you can log into MySQL and run the script manually:
+
+```bash
+sudo mysql -u your_db_username -p
+```
+
+Then, in the MySQL shell:
+
+```sql
+SOURCE init.sql;
 ```
 
 4) Configure the environment variables:
+
+Create a .env file from the provided .env.example and update the values:
 
 ```env
 DB_HOST=localhost
@@ -52,14 +69,14 @@ npm start
 
 The interactive API documentation is available via Swagger at the following address: http://localhost:3000/api-docs.
 
-You can test all the endpoints there.
+You can test all endpoints directly from the Swagger interface.
 
 #### **Endpoint**
 
-#### **Create an user**
+#### **Create a User**
 
 - **URL**: ```POST /users```
-- **Body** (Json):
+- **Request Body** (Json):
 
 ```json
 {
@@ -98,15 +115,15 @@ You can test all the endpoints there.
 }
 ```
 
-#### **Retrieve a user by their ID**
+#### **Retrieve a User by ID**
 
 - **URL**: ```GET /users/:id```
 - **Setting**: ```id``` (integer)
 - **Answer**:
-    - ```200```: user found.
-    - ```404```: user not found.
+    - ```200```: User found.
+    - ```404```: User not found.
 
-#### **Update an user**
+#### **Update a User**
 
 - **URL**: ```PUT /users/:id```
 - **Setting**: ```id``` (integer)
@@ -122,7 +139,7 @@ Fields to be updated (partial fields accepted).
     - ```200```: User updated.
     - ```404```: User not found.
 
-#### **Delete an user**
+#### **Delete a User**
 
 - **URL**: ```DELETE /users/:id```
 - **Setting**: ```id``` (integer)
@@ -130,7 +147,7 @@ Fields to be updated (partial fields accepted).
     - ```200```: User deleted.
     - ```404```: User not found.
 
-#### **Structure du Projet**
+#### **Project Structure**
 
 ```text
 mini-api/
@@ -142,3 +159,27 @@ mini-api/
 ├── README.md       # Documentation file
 └── server.js       # Server entry point
 ```
+
+#### **Available Scripts**
+
+- ```npm start```: Starts the API in production mode.
+- ```npm run dev```: Starts the API in development mode (with nodemon).
+- ```npm run docs```: Generates JSDoc documentation.
+
+#### **Security**
+
+- Passwords are hashed with bcrypt.
+- Input data validation.
+- Error handling with appropriate HTTP codes.
+
+#### **Authors**
+
+- Guernier Thomas
+
+#### **Notes**
+
+- Ensure that MariaDB is running before starting the API.
+
+#### **Support**
+
+- If you have any questions, please refer to the [Swagger](http://localhost:3000/api-docs/) documentation.
