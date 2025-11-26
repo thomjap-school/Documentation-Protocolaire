@@ -1,16 +1,16 @@
-# API de Gestion des Utilisateurs
+# **API de Gestion des Utilisateurs**
 
 This CRUD API (Create, Read, Update, Delete) allows you to manage users. It is build with Node.js, Express et MariaDB.
 
-## Prerequisites
+## **Prerequisites**
 
 - Node.js (version 14 ou supérieure)
 
-- MariaDB/MySQL
+- MariaDB / MySQL
 
 - npm
 
-### Installation
+### **Installation**
 1) Clone the Repository
 
 ```bash
@@ -46,15 +46,17 @@ DB_NAME=your_db_name
 npm start
 ```
 
-## The API will be accessible at http://localhost:3000.
+#### The API will be accessible at http://localhost:3000.
 
-### API Documentation
+### **API Documentation**
 
-The interactive API documentation is available via Swagger at the following address: http://localhost:3000/api-docs
+The interactive API documentation is available via Swagger at the following address: http://localhost:3000/api-docs.
 
 You can test all the endpoints there.
 
-### Create an user
+#### **Endpoint**
+
+#### **Create an user**
 
 - **URL**: ```POST /users```
 - **Body** (Json):
@@ -74,7 +76,7 @@ You can test all the endpoints there.
     - ```400``` Invalid data.
     - ```404``` Email already in use.
 
-### List all users
+#### **List all users**
 
 - **URL**: ```GET /users```
 - **Answer**:
@@ -96,7 +98,47 @@ You can test all the endpoints there.
 }
 ```
 
-### Retrieve a user by their ID
+#### **Retrieve a user by their ID**
 
 - **URL**: ```GET /users/:id```
-- 
+- **Setting**: ```id``` (integer)
+- **Answer**:
+    - ```200```: user found.
+    - ```404```: user not found.
+
+#### **Update an user**
+
+- **URL**: ```PUT /users/:id```
+- **Setting**: ```id``` (integer)
+- **Body** (JSON): 
+Fields to be updated (partial fields accepted).
+
+```json
+{
+  "first_name": "Jean-Michel"
+}
+```
+- **Answer**
+    - ```200```: User updated.
+    - ```404```: User not found.
+
+#### **Delete an user**
+
+- **URL**: ```DELETE /users/:id```
+- **Setting**: ```id``` (integer)
+- **Answer**:
+    - ```200```: User deleted.
+    - ```404```: User not found.
+
+#### **Structure du Projet**
+
+```text
+mini-api/
+├── .env.example    # Environment variables (to be created)
+├── app.js          # Express application and route configuration
+├── init.sql        # SQL Code to execute
+├── jsdoc.json      # JSDoc documentation configuration
+├── package.json    # Dependencies and scripts
+├── README.md       # Documentation file
+└── server.js       # Server entry point
+```
