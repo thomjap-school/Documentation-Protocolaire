@@ -80,11 +80,11 @@ You can test all endpoints directly from the Swagger interface.
 
 ```json
 {
-  "first_name": "Jean",
-  "name": "Dupont",
-  "mail": "jean.dupont@email.com",
-  "password": "monMotDePasse123",
-  "birth_date": "1990-01-15"
+  "first_name": "Jean",             // First name
+  "name": "Dupont",                 // Name
+  "mail": "jean.dupont@email.com",  // unique mail
+  "password": "monMotDePasse123",   // Passworld will be automatiquely hide
+  "birth_date": "1990-01-15"        // Format YYYY-MM--DD
 }
 ```
 
@@ -104,12 +104,12 @@ You can test all endpoints directly from the Swagger interface.
   "users": [
     {
       "id": 1,
-      "first_name": "Jean",
-      "name": "Dupont",
-      "mail": "jean.dupont@email.com",
-      "birth_date": "1990-01-15",
-      "created_at": "2024-01-01T10:00:00.000Z",
-      "updated_at": "2024-01-01T10:00:00.000Z"
+      "first_name": "Jean",                     // First name
+      "name": "Dupont",                         // Name
+      "mail": "jean.dupont@email.com",          // mail
+      "birth_date": "1990-01-15",               // Format YYYY-MM--DD
+      "created_at": "2024-01-01T10:00:00.000Z", // Created date/time
+      "updated_at": "2024-01-01T10:00:00.000Z"  // last update date/time
     }
   ]
 }
@@ -132,7 +132,7 @@ Fields to be updated (partial fields accepted).
 
 ```json
 {
-  "first_name": "Jean-Michel"
+  "first_name": "Jean-Michel"  // the name you want to change
 }
 ```
 - **Answer**
@@ -152,12 +152,12 @@ Fields to be updated (partial fields accepted).
 ```text
 mini-api/
 ├── .env.example    # Environment variables (to be created)
+├── README.md       # Documentation file
 ├── app.js          # Express application and route configuration
-├── init.sql        # SQL Code to execute
 ├── jsdoc.json      # JSDoc documentation configuration
 ├── package.json    # Dependencies and scripts
-├── README.md       # Documentation file
-└── server.js       # Server entry point
+├── server.js       # Server entry point
+└── init.sql        # SQL Code to execute
 ```
 
 #### **Available Scripts**
